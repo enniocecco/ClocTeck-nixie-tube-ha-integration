@@ -1,0 +1,13 @@
+{
+  "domain": "clocteck",
+  "name": "ClocTeck Nixie Tube Clock",
+  "version": "1.0.0",
+  "integration_type": "device",
+  "iot_class": "local_polling",
+  "documentation": "https://github.com/enniocecco/ClocTeck-nixie-tube-ha-integration",
+  "issue_tracker": "https://github.com/enniocecco/ClocTeck-nixie-tube-ha-integration/issues",
+  "requirements": [],
+  "dependencies": [],
+  "codeowners": ["@enniocecco"],
+  "config_flow": true
+}
