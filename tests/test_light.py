@@ -12,7 +12,9 @@ from homeassistant.core import HomeAssistant
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from . import entity_id
+from custom_components.clocteck.const import DEFAULT_SCAN_INTERVAL
+
+from . import advance, entity_id
 from .fake_clock import FakeClock
 
 
@@ -76,3 +78,65 @@ async def test_turn_all_tubes_off_and_on(
 
     await _light(hass, entry, "all_tubes", SERVICE_TURN_ON)
     assert clock.commands[-1] == ("tubecolor", {"t": 1, "h": 360, "s": 255, "v": 100})
+
+
+async def test_one_tube_off_is_shown_as_off(
+    hass: HomeAssistant, clock: FakeClock, entry: MockConfigEntry
+) -> None:
+    """/config has no brightness per tube, so the one we sent has to be kept."""
+    tube_1 = entity_id(hass, entry, "tube_1")
+
+    await _light(hass, entry, "tube_1", SERVICE_TURN_OFF)
+    assert clock.commands == [("tubecolor", {"t": 2, "h": 360, "s": 255, "v": 0})]
+    assert hass.states.get(tube_1).state == "off"
+    assert hass.states.get(entity_id(hass, entry, "tube_2")).state == "on"
+    assert hass.states.get(entity_id(hass, entry, "all_tubes")).state == "on"
+
+    await advance(hass, DEFAULT_SCAN_INTERVAL + 1)
+    assert hass.states.get(tube_1).state == "off"
+
+
+async def test_one_tube_off_at_the_end_of_a_quick_script(
+    hass: HomeAssistant, entry: MockConfigEntry
+) -> None:
+    """Our own change of the overall brightness does not make the tube stale."""
+    await _light(hass, entry, "all_tubes", SERVICE_TURN_ON, hs_color=[10, 100])
+    await _light(hass, entry, "all_tubes", SERVICE_TURN_ON, brightness=128)
+    await _light(hass, entry, "tube_1", SERVICE_TURN_OFF)
+    await advance(hass, 1.5)
+    assert hass.states.get(entity_id(hass, entry, "tube_1")).state == "off"
+
+
+async def test_one_tube_comes_back_at_the_brightness_of_the_clock(
+    hass: HomeAssistant, clock: FakeClock, entry: MockConfigEntry
+) -> None:
+    """A tube turned on again matches the others instead of going to 100%."""
+    clock.config["light"] = 127
+    await advance(hass, DEFAULT_SCAN_INTERVAL + 1)
+
+    await _light(hass, entry, "tube_1", SERVICE_TURN_OFF)
+    await _light(hass, entry, "tube_1", SERVICE_TURN_ON)
+    assert clock.commands[-1] == ("tubecolor", {"t": 2, "h": 360, "s": 255, "v": 50})
+
+
+async def test_all_tubes_command_resets_single_tubes(
+    hass: HomeAssistant, entry: MockConfigEntry
+) -> None:
+    """A command for all tubes lights the one that was off too."""
+    await _light(hass, entry, "tube_1", SERVICE_TURN_OFF)
+    await _light(hass, entry, "all_tubes", SERVICE_TURN_ON)
+    await advance(hass, 1.5)
+    assert hass.states.get(entity_id(hass, entry, "tube_1")).state == "on"
+
+
+async def test_brightness_changed_on_the_clock_resets_single_tubes(
+    hass: HomeAssistant, clock: FakeClock, entry: MockConfigEntry
+) -> None:
+    """What the clock reports wins over what we remember having sent."""
+    await _light(hass, entry, "tube_1", SERVICE_TURN_ON, brightness=51)
+    tube_1 = entity_id(hass, entry, "tube_1")
+    assert hass.states.get(tube_1).attributes["brightness"] == 51
+
+    clock.config["light"] = 127
+    await advance(hass, DEFAULT_SCAN_INTERVAL + 1)
+    assert hass.states.get(tube_1).attributes["brightness"] == 128

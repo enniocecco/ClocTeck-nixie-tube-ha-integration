@@ -75,9 +75,16 @@ class ClocTeckLight(CoordinatorEntity[ClocTeckCoordinator], LightEntity):
         self._attr_device_info = coordinator.device_info
 
     @property
-    def brightness(self) -> int:
+    def _clock_brightness(self) -> int:
         """Return the brightness of the whole clock (0-255)."""
         return _scale(self.coordinator.data["light"], DEVICE_BRIGHTNESS_MAX, 255)
+
+    @property
+    def brightness(self) -> int:
+        """Return the brightness sent to this tube, or that of the clock (0-255)."""
+        return self.coordinator.tube_brightness.get(
+            self._api_tube, self._clock_brightness
+        )
 
     @property
     def is_on(self) -> bool:
@@ -94,7 +101,12 @@ class ClocTeckLight(CoordinatorEntity[ClocTeckCoordinator], LightEntity):
     async def async_turn_on(self, **kwargs: Any) -> None:
         """Turn on, keeping the current color and brightness unless given."""
         hue, saturation = kwargs.get(ATTR_HS_COLOR, self.hs_color)
-        brightness = kwargs.get(ATTR_BRIGHTNESS) or self.brightness or 255
+        brightness = (
+            kwargs.get(ATTR_BRIGHTNESS)
+            or self.brightness
+            or self._clock_brightness
+            or 255
+        )
         await self._async_send(hue, saturation, brightness)
 
     async def async_turn_off(self, **kwargs: Any) -> None:
@@ -110,4 +122,9 @@ class ClocTeckLight(CoordinatorEntity[ClocTeckCoordinator], LightEntity):
             saturation=_scale(saturation, 100, DEVICE_SATURATION_MAX),
             value=_scale(brightness, 255, DEVICE_COLOR_VALUE_MAX),
         )
+        if self._api_tube == TUBE_ALL:
+            self.coordinator.tube_brightness.clear()
+        else:
+            self.coordinator.tube_brightness[self._api_tube] = brightness
+        self.coordinator.light_after_command = None
         await self.coordinator.async_request_refresh()

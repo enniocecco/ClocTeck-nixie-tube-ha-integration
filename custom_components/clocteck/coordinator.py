@@ -47,10 +47,23 @@ class ClocTeckCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             manufacturer="ClocTeck",
             model="CT-001",
         )
+        # Brightness (0-255) last sent to single tubes, by API tube number.
+        # /config only has one brightness for the whole clock.
+        self.tube_brightness: dict[int, int] = {}
+        # "light" in the first reply after our last command, None until it comes.
+        self.light_after_command: int | None = None
 
     async def _async_update_data(self) -> dict[str, Any]:
         """Fetch data from the device."""
         try:
-            return await self.api.async_get_config()
+            config = await self.api.async_get_config()
         except ClocTeckApiError as err:
             raise UpdateFailed(f"Error communicating with device: {err}") from err
+
+        if self.light_after_command is None:
+            self.light_after_command = config["light"]
+        elif self.light_after_command != config["light"]:
+            # Not our doing: what we sent to single tubes is no longer true.
+            self.light_after_command = config["light"]
+            self.tube_brightness.clear()
+        return config
