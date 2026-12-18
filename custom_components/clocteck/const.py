@@ -4,7 +4,6 @@ DOMAIN = "clocteck"
 
 CONF_HOST = "host"
 
-DEFAULT_PORT = 80
 DEFAULT_SCAN_INTERVAL = 30
 
 NUM_TUBES = 5

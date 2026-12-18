@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
 from typing import Any
 
@@ -28,11 +29,6 @@ class ClocTeckAPI:
         self._session = session
         self._base_url = f"http://{host}"
 
-    @property
-    def host(self) -> str:
-        """Return the device host."""
-        return self._host
-
     async def _request(self, path: str, params: dict[str, Any] | None = None) -> str:
         """Make a GET request to the device."""
         url = f"{self._base_url}{path}"
@@ -41,7 +37,7 @@ class ClocTeckAPI:
                 async with self._session.get(url, params=params) as resp:
                     resp.raise_for_status()
                     return await resp.text()
-        except asyncio.TimeoutError as err:
+        except TimeoutError as err:
             raise ClocTeckConnectionError(
                 f"Timeout connecting to {self._host}"
             ) from err
@@ -64,8 +60,6 @@ class ClocTeckAPI:
         """
         text = await self._request("/config")
         try:
-            import json
-
             return json.loads(text)
         except (ValueError, KeyError) as err:
             raise ClocTeckApiError(

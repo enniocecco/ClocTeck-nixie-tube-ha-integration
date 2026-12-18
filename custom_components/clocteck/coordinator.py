@@ -8,10 +8,11 @@ from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .api import ClocTeckAPI, ClocTeckApiError
-from .const import DEFAULT_SCAN_INTERVAL, DOMAIN
+from .const import CONF_HOST, DEFAULT_SCAN_INTERVAL, DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -33,6 +34,12 @@ class ClocTeckCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             config_entry=config_entry,
         )
         self.api = api
+        self.device_info = DeviceInfo(
+            identifiers={(DOMAIN, config_entry.entry_id)},
+            name=f"ClocTeck ({config_entry.data[CONF_HOST]})",
+            manufacturer="ClocTeck",
+            model="CT-001",
+        )
 
     async def _async_update_data(self) -> dict[str, Any]:
         """Fetch data from the device."""
