@@ -8,12 +8,16 @@ import logging
 from typing import Any
 
 import aiohttp
+from homeassistant.exceptions import HomeAssistantError
 
 _LOGGER = logging.getLogger(__name__)
 
 
-class ClocTeckApiError(Exception):
-    """Base exception for ClocTeck API errors."""
+class ClocTeckApiError(HomeAssistantError):
+    """Base exception for ClocTeck API errors.
+
+    As a HomeAssistantError its message is shown to the user when a command fails.
+    """
 
 
 class ClocTeckConnectionError(ClocTeckApiError):

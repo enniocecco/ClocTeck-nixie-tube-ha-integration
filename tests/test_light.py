@@ -9,6 +9,7 @@ from homeassistant.components.light import (
 )
 from homeassistant.const import ATTR_ENTITY_ID
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
@@ -148,3 +149,12 @@ async def test_lowest_brightness_does_not_turn_the_clock_off(
     """1 out of 255 rounds to 0 out of 100, and 0 means off."""
     await _light(hass, entry, "all_tubes", SERVICE_TURN_ON, brightness=1)
     assert clock.commands[-1][1]["v"] == 1
+
+
+async def test_command_to_an_unplugged_clock(
+    hass: HomeAssistant, clock: FakeClock, entry: MockConfigEntry
+) -> None:
+    """The user gets a readable error, not "unknown error"."""
+    await clock.stop()
+    with pytest.raises(HomeAssistantError, match="Error connecting to"):
+        await _light(hass, entry, "all_tubes", SERVICE_TURN_ON)
