@@ -51,3 +51,13 @@ async def test_unknown_effects(
     clock.config["mode"] = 9
     await advance(hass, DEFAULT_SCAN_INTERVAL + 1)
     assert hass.states.get(entity_id(hass, entry, "mode")).state == STATE_UNKNOWN
+
+
+async def test_two_changes_in_a_row(
+    hass: HomeAssistant, clock: FakeClock, entry: MockConfigEntry
+) -> None:
+    """The second of two quick changes shows up within a second or so."""
+    await _select(hass, entry, "Breathing Gradient")
+    await _select(hass, entry, "Custom")
+    await advance(hass, 1.5)
+    assert hass.states.get(entity_id(hass, entry, "mode")).state == "Custom"
