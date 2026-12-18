@@ -37,7 +37,7 @@ class ClocTeckModeSelect(CoordinatorEntity[ClocTeckCoordinator], SelectEntity):
     @property
     def current_option(self) -> str | None:
         """Return the current mode name."""
-        return MODE_MAP.get(self.coordinator.data.get("mode"))
+        return MODE_MAP.get(self.coordinator.data["mode"])
 
     async def async_select_option(self, option: str) -> None:
         """Set the mode. Home Assistant has already checked the option."""

@@ -4,6 +4,7 @@ from homeassistant.config_entries import SOURCE_USER, ConfigFlowResult
 from homeassistant.const import CONF_HOST
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
+import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.clocteck.const import DOMAIN
@@ -43,6 +44,17 @@ async def test_unreachable_clock_can_be_retried(
         result["flow_id"], {CONF_HOST: clock.host}
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
+
+
+@pytest.mark.parametrize("reply", ["<html>Router login</html>", "[]", "{}"])
+async def test_address_of_something_else(
+    hass: HomeAssistant, clock: FakeClock, reply: str
+) -> None:
+    """Another device answering on /config is not accepted as a clock."""
+    clock.raw_config = reply
+    result = await _add(hass, clock.host)
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"] == {"base": "not_a_clock"}
 
 
 async def test_same_clock_twice(

@@ -77,7 +77,7 @@ class ClocTeckLight(CoordinatorEntity[ClocTeckCoordinator], LightEntity):
     @property
     def brightness(self) -> int:
         """Return the brightness of the whole clock (0-255)."""
-        return _scale(self.coordinator.data.get("light", 0), DEVICE_BRIGHTNESS_MAX, 255)
+        return _scale(self.coordinator.data["light"], DEVICE_BRIGHTNESS_MAX, 255)
 
     @property
     def is_on(self) -> bool:

@@ -11,6 +11,7 @@
     },
     "error": {
       "cannot_connect": "Unable to connect to the device. Check the IP address and make sure the clock is on the network.",
+      "not_a_clock": "Something answered at this address, but not like a ClocTeck clock. Check the IP address.",
       "unknown": "An unexpected error occurred."
     },
     "abort": {

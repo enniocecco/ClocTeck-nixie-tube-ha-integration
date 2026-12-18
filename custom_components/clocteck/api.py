@@ -65,6 +65,10 @@ class ClocTeckAPI:
             config = json.loads(text)
         except ValueError as err:
             raise ClocTeckApiError(f"{self._host} did not return valid JSON") from err
+        # Other devices answer on /config too. Without these two keys there is
+        # nothing to show, so it is not a clock this integration can drive.
+        if not isinstance(config, dict) or not {"light", "mode"} <= config.keys():
+            raise ClocTeckApiError(f"{self._host} did not reply like a ClocTeck clock")
         config.pop("mypassword", None)
         return config
 

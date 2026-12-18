@@ -9,7 +9,7 @@ from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 import voluptuous as vol
 
-from .api import ClocTeckAPI, ClocTeckConnectionError
+from .api import ClocTeckAPI, ClocTeckApiError, ClocTeckConnectionError
 from .const import CONF_HOST, DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
@@ -46,6 +46,8 @@ class ClocTeckConfigFlow(ConfigFlow, domain=DOMAIN):
                 await api.async_get_config()
             except ClocTeckConnectionError:
                 errors["base"] = "cannot_connect"
+            except ClocTeckApiError:
+                errors["base"] = "not_a_clock"
             except Exception:
                 _LOGGER.exception("Unexpected error during config flow")
                 errors["base"] = "unknown"
