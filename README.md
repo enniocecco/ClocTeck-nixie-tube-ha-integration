@@ -38,6 +38,8 @@ The clock has a small HTTP interface. The integration uses three calls:
 | `GET /tubecolor?t=&h=&s=&v=` | Set hue (0–360), saturation (0–255) and brightness (0–100); `t=1` is all tubes, `t=2..6` are tubes 1–5 |
 | `GET /mode?m=&s=1`           | Set the effect (1–5)                                                     |
 
+I worked them out by watching the calls made by the clock's built-in web app. So this is not an official or complete description of the interface, only the part the integration needs.
+
 `api.py` makes the calls, `coordinator.py` reads the state every 30 seconds and after each command, `light.py` and `select.py` turn it into entities.
 
 ## Choices and limits
