@@ -1,0 +1,4 @@
+# The oldest Home Assistant supported (see hacs.json): 0.13.205 is 2025.1.4.
+pytest-homeassistant-custom-component==0.13.205
+# Newer releases leave a thread behind that this old test plugin reports as a leak.
+pycares==4.8.0
