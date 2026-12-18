@@ -7,6 +7,13 @@
         "data": {
           "host": "IP Address"
         }
+      },
+      "reconfigure": {
+        "title": "Change the address of the clock",
+        "description": "Enter the new IP address. Entities keep their names and history.",
+        "data": {
+          "host": "IP Address"
+        }
       }
     },
     "error": {
@@ -15,7 +22,8 @@
       "unknown": "An unexpected error occurred."
     },
     "abort": {
-      "already_configured": "This device is already configured."
+      "already_configured": "This device is already configured.",
+      "reconfigure_successful": "The address has been updated."
     }
   }
 }
