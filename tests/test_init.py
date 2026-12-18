@@ -1,15 +1,18 @@
 """Setup, polling and an unreachable clock."""
 
+import json
+
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr, entity_registry as er
+import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.clocteck.const import DEFAULT_SCAN_INTERVAL
 
 from . import advance, entity_id
-from .fake_clock import FakeClock
+from .fake_clock import PASSWORD, FakeClock
 
 
 async def test_setup_creates_one_device_with_stable_ids(
@@ -72,3 +75,20 @@ async def test_entities_become_unavailable_when_the_clock_goes_away(
 
     for key in ("all_tubes", "tube_3", "mode"):
         assert hass.states.get(entity_id(hass, entry, key)).state == STATE_UNAVAILABLE
+
+
+async def test_clock_password_stays_out_of_home_assistant(
+    hass: HomeAssistant,
+    clock: FakeClock,
+    entry: MockConfigEntry,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """/config includes the clock's password: neither state nor logs may have it."""
+    assert "mypassword" not in entry.runtime_data.data
+
+    # A reply cut short is not valid JSON; its text must not end up in the error.
+    clock.raw_config = json.dumps(clock.config)[:-1]
+    await advance(hass, DEFAULT_SCAN_INTERVAL + 1)
+
+    assert "did not return valid JSON" in caplog.text
+    assert PASSWORD not in caplog.text

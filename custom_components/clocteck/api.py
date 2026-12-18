@@ -55,16 +55,18 @@ class ClocTeckAPI:
             "s1": 254, "s2": 255, ..., "s6": 255,
             "mode": 2, "is24h": 1, "outcarry": 0,
             "light": 254, "tz": 1, "dst": 1,
-            "alarmh": 0, "alarmm": 0, "mypassword": ""
+            "alarmh": 0, "alarmm": 0
         }
+        The clock also sends "mypassword". Nothing here needs it, so it is
+        dropped, and errors never quote the reply.
         """
         text = await self._request("/config")
         try:
-            return json.loads(text)
-        except (ValueError, KeyError) as err:
-            raise ClocTeckApiError(
-                f"Invalid response from {self._host}: {text}"
-            ) from err
+            config = json.loads(text)
+        except ValueError as err:
+            raise ClocTeckApiError(f"{self._host} did not return valid JSON") from err
+        config.pop("mypassword", None)
+        return config
 
     async def async_set_tube_color(
         self, tube: int, hue: int, saturation: int, value: int
