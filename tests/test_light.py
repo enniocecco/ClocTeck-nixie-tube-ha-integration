@@ -140,3 +140,11 @@ async def test_brightness_changed_on_the_clock_resets_single_tubes(
     clock.config["light"] = 127
     await advance(hass, DEFAULT_SCAN_INTERVAL + 1)
     assert hass.states.get(tube_1).attributes["brightness"] == 128
+
+
+async def test_lowest_brightness_does_not_turn_the_clock_off(
+    hass: HomeAssistant, clock: FakeClock, entry: MockConfigEntry
+) -> None:
+    """1 out of 255 rounds to 0 out of 100, and 0 means off."""
+    await _light(hass, entry, "all_tubes", SERVICE_TURN_ON, brightness=1)
+    assert clock.commands[-1][1]["v"] == 1

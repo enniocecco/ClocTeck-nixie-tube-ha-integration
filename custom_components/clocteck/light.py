@@ -116,11 +116,14 @@ class ClocTeckLight(CoordinatorEntity[ClocTeckCoordinator], LightEntity):
 
     async def _async_send(self, hue: float, saturation: float, brightness: int) -> None:
         """Convert Home Assistant values to the clock's and send them."""
+        value = _scale(brightness, 255, DEVICE_COLOR_VALUE_MAX)
+        if brightness and not value:
+            value = 1  # Rounding down to 0 would turn the light off.
         await self.coordinator.api.async_set_tube_color(
             tube=self._api_tube,
             hue=round(hue),
             saturation=_scale(saturation, 100, DEVICE_SATURATION_MAX),
-            value=_scale(brightness, 255, DEVICE_COLOR_VALUE_MAX),
+            value=value,
         )
         if self._api_tube == TUBE_ALL:
             self.coordinator.tube_brightness.clear()
