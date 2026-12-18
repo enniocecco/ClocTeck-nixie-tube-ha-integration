@@ -1,52 +1,64 @@
-# ClocTeck Nixie Tube Clock — Home Assistant Integration
+# ClocTeck Nixie Tube Clock for Home Assistant
 
-Custom integration for [Home Assistant](https://www.home-assistant.io/) to control ClocTeck Nixie Tube clocks (model CT-001) over your local network.
+Control a ClocTeck nixie tube clock (model CT-001) from [Home Assistant](https://www.home-assistant.io/): color and brightness of the tubes, and the light effect. It talks to the clock over your local network, with no cloud account.
 
-## Features
+I have one of these clocks and wanted it in Home Assistant with the other lights. This is a personal project: it is not made, endorsed or supported by ClocTeck.
 
-- **All Tubes light** — control brightness and HS color for all tubes at once
-- **Individual Tube lights** (×5) — set color per tube independently
-- **Effect Mode select** — switch between Custom, Rainbow Gradient, Breathing Gradient, Flowing Gradient, and Test modes
-- **Local polling** — state updates every 30 seconds via `GET /config`
+## What you get
 
-## Installation
+| Entity      | Type   | What it does                                                              |
+| ----------- | ------ | ------------------------------------------------------------------------- |
+| All Tubes   | Light  | Color and brightness of the whole clock                                   |
+| Tube 1–5    | Light  | Color and brightness of one tube                                          |
+| Effect Mode | Select | Custom, Rainbow Gradient, Breathing Gradient, Flowing Gradient or Test    |
 
-### HACS (recommended)
+## Install
 
-1. Open HACS in Home Assistant
-2. Go to **Integrations** → **⋮** → **Custom repositories**
-3. Add this repository URL and select **Integration** as the category
-4. Search for "ClocTeck" and install
-5. Restart Home Assistant
+You need Home Assistant 2025.1.4 or newer.
 
-### Manual
+**With HACS.** The integration is not in the HACS store, so add it as a custom repository:
 
-1. Copy the `custom_components/clocteck/` folder into your Home Assistant `config/custom_components/` directory
-2. Restart Home Assistant
+1. In HACS, open the **⋮** menu and choose **Custom repositories**
+2. Paste `https://github.com/enniocecco/ClocTeck-nixie-tube-ha-integration`, choose type **Integration** and add it
+3. Search for "ClocTeck", download it and restart Home Assistant
 
-## Setup
+**By hand.** Copy `custom_components/clocteck/` into the `custom_components/` folder of your Home Assistant configuration and restart.
 
-1. Go to **Settings** → **Devices & Services** → **Add Integration**
-2. Search for **ClocTeck Nixie Tube Clock**
-3. Enter the IP address of your clock
-4. Done — the device will appear with 6 light entities + 1 select entity
+Then go to **Settings → Devices & services → Add integration**, search for "ClocTeck" and enter the IP address of the clock.
 
-## Entities
+If the clock gets a new address, use **Reconfigure** in the menu of the integration. Removing it and adding it again would lose names, areas and history.
 
-| Entity      | Type   | Description                                                                        |
-| ----------- | ------ | ---------------------------------------------------------------------------------- |
-| All Tubes   | Light  | Brightness + HS color for all tubes (uses `t=1`)                                   |
-| Tube 1–5    | Light  | Individual tube HS color (uses `t=2..6`)                                           |
-| Effect Mode | Select | LED mode: Custom / Rainbow Gradient / Breathing Gradient / Flowing Gradient / Test |
+## How it works
 
-## API Endpoints Used
+The clock has a small HTTP interface. The integration uses three calls:
 
-| Endpoint                 | Method | Description                   |
-| ------------------------ | ------ | ----------------------------- |
-| `/config`                | GET    | Read full device state (JSON) |
-| `/tubecolor?t=&h=&s=&v=` | GET    | Set tube color (HSV)          |
-| `/mode?m=&s=1`           | GET    | Set effect mode               |
+| Call                         | Purpose                                                                  |
+| ---------------------------- | ------------------------------------------------------------------------ |
+| `GET /config`                | Read the state, as JSON                                                  |
+| `GET /tubecolor?t=&h=&s=&v=` | Set hue (0–360), saturation (0–255) and brightness (0–100); `t=1` is all tubes, `t=2..6` are tubes 1–5 |
+| `GET /mode?m=&s=1`           | Set the effect (1–5)                                                     |
+
+`api.py` makes the calls, `coordinator.py` reads the state every 30 seconds and after each command, `light.py` and `select.py` turn it into entities.
+
+## Choices and limits
+
+- **Brightness of a single tube is remembered, not read.** `/config` reports one brightness for the whole clock. The integration keeps the last value it sent to each tube, until a command for all tubes or a different overall brightness makes it stale. A restart of Home Assistant forgets it.
+- **The clock cannot be recognised by itself.** `/config` has no serial number or MAC address, so the integration knows a clock only by its address. That is why Reconfigure exists.
+- **`/config` has a password field.** The integration drops it as soon as it arrives and never writes the clock's replies to the log. The traffic itself is plain HTTP without login: keep the clock on a network you trust.
+- **Tested against a fake.** The automated tests check what the integration sends and how it reads the replies. They cannot tell how a different firmware behaves.
+
+## Run the tests
+
+With Python 3.14:
+
+```sh
+python3.14 -m venv .venv
+.venv/bin/pip install -r requirements_test.txt
+.venv/bin/python -m pytest
+```
+
+No clock needed: [`tests/fake_clock.py`](tests/fake_clock.py) is a small HTTP server that stands in for it. `requirements_test_min.txt` does the same on the oldest supported Home Assistant, with Python 3.13.
 
 ## License
 
-MIT
+[MIT](LICENSE). Made by [Ennio Cecco](https://www.enniocecco.it).
