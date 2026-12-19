@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.1.0 (not released yet)
+## 1.1.0 (2026-12-19)
 
 First tagged release. Entity IDs are the same as in 1.0.0.
 

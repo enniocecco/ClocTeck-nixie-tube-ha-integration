@@ -47,7 +47,7 @@ I worked them out by watching the calls made by the clock's built-in web app. So
 - **Brightness of a single tube is remembered, not read.** `/config` reports one brightness for the whole clock. The integration keeps the last value it sent to each tube, until a command for all tubes or a different overall brightness makes it stale. A restart of Home Assistant forgets it.
 - **The clock cannot be recognised by itself.** `/config` has no serial number or MAC address, so the integration knows a clock only by its address. That is why Reconfigure exists.
 - **`/config` has a password field.** The integration drops it as soon as it arrives and never writes the clock's replies to the log. The traffic itself is plain HTTP without login: keep the clock on a network you trust.
-- **Tested against a fake.** The automated tests check what the integration sends and how it reads the replies. They cannot tell how a different firmware behaves.
+- **Tested against a fake.** The automated tests check what the integration sends and how it reads the replies. They cannot tell how a different firmware behaves. Version 1.1.0 was also tried by hand on a real CT-001.
 
 ## Run the tests
 

@@ -2,7 +2,8 @@
 
 It implements only what the integration relies on, as described in the
 docstrings of api.py. Two behaviours of the real clock are not documented
-there, so these are assumptions, to be checked on a real one:
+there, so these are assumptions. Trying version 1.1.0 by hand on a real CT-001
+showed nothing against them:
 
 - a command for all tubes (t=1) also sets the overall brightness, "light";
 - a command for a single tube leaves "light" alone.
